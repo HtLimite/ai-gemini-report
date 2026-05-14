@@ -25,6 +25,23 @@ app.post('/api/surveys', (req, res) => {
   });
 });
 
+app.get('/api/surveys/stats', (req, res) => {
+  const sql = `SELECT marital_status, COUNT(*) as count FROM surveys GROUP BY marital_status`;
+  db.all(sql, [], (err, rows) => {
+    if (err) {
+      return res.status(500).json({ error: err.message });
+    }
+    const stats = {};
+    rows.forEach(row => {
+      stats[row.marital_status] = row.count;
+    });
+    res.json({
+      total: rows.reduce((acc, row) => acc + row.count, 0),
+      marital_status_distribution: stats
+    });
+  });
+});
+
 app.listen(port, () => {
   console.log(`Server running at http://localhost:${port}`);
 });
