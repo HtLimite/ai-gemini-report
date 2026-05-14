@@ -13,6 +13,9 @@ app.get('/health', (req, res) => {
 
 app.post('/api/surveys', (req, res) => {
   const { gender, age_group, marital_status, satisfaction } = req.body;
+  if (!gender || !age_group || !marital_status || !satisfaction) {
+    return res.status(400).json({ error: 'All fields (gender, age_group, marital_status, satisfaction) are required.' });
+  }
   const sql = `INSERT INTO surveys (gender, age_group, marital_status, satisfaction) VALUES (?, ?, ?, ?)`;
   db.run(sql, [gender, age_group, marital_status, satisfaction], function(err) {
     if (err) {
